@@ -31,23 +31,23 @@ server {
     # Defensa adicional al límite de la aplicación
     location = /api/v1/auth/login {
         limit_req zone=api_auth burst=5 nodelay;
-        proxy_pass http://frontend:3000;
+        proxy_pass http://frontend:80;
         include /etc/nginx/conf.d/proxy_headers.inc;
     }
     location = /api/v1/orders {
         limit_req zone=api_orders burst=3 nodelay;
-        proxy_pass http://frontend:3000;
+        proxy_pass http://frontend:80;
         include /etc/nginx/conf.d/proxy_headers.inc;
     }
 
-    location /_next/static/ {
-        proxy_pass http://frontend:3000;
+    location /assets/ {
+        proxy_pass http://frontend:80;
         expires 365d;
         add_header Cache-Control "public, immutable";
     }
 
     location / {
-        proxy_pass http://frontend:3000;
+        proxy_pass http://frontend:80;
         include /etc/nginx/conf.d/proxy_headers.inc;
     }
 }

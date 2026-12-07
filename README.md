@@ -8,7 +8,7 @@ trazabilidad completa y administración multiusuario con roles. Monolito modular
 | Capa | Tecnología |
 |---|---|
 | Backend | Java 21 · Spring Boot 3.5 · Spring Security (JWT en cookie httpOnly) · Spring Data JPA · Flyway |
-| Frontend | Next.js 16 · React 19 · TypeScript |
+| Frontend | Vue 3 · JavaScript · Pinia · Vue Router · Vite |
 | Datos | PostgreSQL 16 · AWS S3 (fotografías) |
 | Operación | Docker Compose · Nginx + Let's Encrypt · GitHub Actions |
 
@@ -34,7 +34,7 @@ entregarlo desde *Pedidos*.
 ```bash
 docker compose up -d postgres                # sólo la base de datos
 cd backend && ./mvnw spring-boot:run         # http://localhost:8080  (Windows: mvnw.cmd)
-cd frontend && npm install && npm run dev    # http://localhost:3000
+cd frontend && npm install && npm run dev    # http://localhost:3000 (Vite reenvía /api al backend)
 ```
 
 Pruebas:
@@ -49,7 +49,7 @@ cd frontend && npm run lint && npm run build
 ```
 backend/          API REST (módulos: identity, store, catalog, product, inventory, media, order, notification, audit)
   src/main/resources/db/migration/   V1 esquema · V2 reservas y aislamiento · V3 permisos e inmutabilidad
-frontend/         Next.js: (storefront) tienda pública · admin/ panel
+frontend/         Vue 3 SPA: views/store tienda pública · views/admin panel · stores Pinia · Nginx (Docker)
 infrastructure/   docker-compose de producción, Nginx, respaldos, certificados, AWS, carga del backlog a GitHub
 docs/             arquitectura · base de datos · API · backlog · guía de operación · marca
 .github/workflows backend-ci · frontend-ci · deploy (manual por SSH)

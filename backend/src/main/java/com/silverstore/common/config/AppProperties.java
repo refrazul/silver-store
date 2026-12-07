@@ -10,7 +10,8 @@ public record AppProperties(
         Bootstrap bootstrap,
         Media media,
         Orders orders,
-        RateLimit rateLimit) {
+        RateLimit rateLimit,
+        String siteUrl) {
 
     public record Store(String defaultSlug, String defaultName, String defaultWhatsapp) {}
 

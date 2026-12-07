@@ -2,14 +2,38 @@
 
 | Archivo | Uso |
 |---|---|
-| `../docker-compose.yml` | Entorno local completo (PostgreSQL + backend + frontend) |
+| `../docker-compose.yml` | Entorno local de desarrollo (PostgreSQL + backend + frontend con puertos directos) |
+| `docker-compose.local.yml` | Entorno local con la topología de `infrastructure/` (Nginx HTTP + frontend + backend + PostgreSQL), sin S3 ni TLS |
 | `docker-compose.yml` | Producción: + Nginx con HTTPS (Let's Encrypt); sólo se exponen los puertos 80/443 |
-| `nginx/templates/` | Proxy inverso, HSTS, límite de peticiones, tamaño máximo de subida |
+| `nginx/local.conf` | Configuración de Nginx en HTTP para `docker-compose.local.yml` |
+| `nginx/templates/` | Proxy inverso de producción (HTTPS), HSTS, límite de peticiones, tamaño máximo de subida |
 | `scripts/deploy.sh` | Actualiza código, respalda y reconstruye (usado por `deploy.yml`) |
 | `scripts/backup.sh` / `restore.sh` | Respaldo diario con rotación (y copia a S3) / restauración probada |
 | `scripts/init-cert.sh` / `renew-cert.sh` | Emisión y renovación del certificado |
 | `scripts/create-github-issues.sh` | Carga el backlog (`docs/backlog`) como issues de GitHub |
 | `aws/` | CORS del bucket, política pública de lectura de imágenes, política IAM mínima |
+
+## Levantar en local con Docker (sin S3)
+
+Usa `docker-compose.local.yml` para levantar toda la infraestructura localmente (PostgreSQL + backend + frontend + Nginx) guardando las fotografías en un volumen Docker local (`/media`), sin necesitar AWS S3 ni certificados TLS:
+
+```bash
+# Desde la raíz del repositorio (opcional: agregar --env-file .env)
+docker compose -f infrastructure/docker-compose.local.yml up -d --build
+
+# O desde infrastructure/
+cd infrastructure && docker compose -f docker-compose.local.yml up -d --build
+```
+
+- Tienda: http://localhost:3000 (puedes cambiar el puerto con `LOCAL_PORT=8088`)
+- Panel: http://localhost:3000/admin (`owner` / `ChangeMe-2026!` por defecto)
+- Las imágenes subidas persisten en el volumen Docker `media` montado en `/app/data/media`.
+
+Para detenerlo:
+
+```bash
+docker compose -f infrastructure/docker-compose.local.yml down
+```
 
 ## Servidor (AWS Lightsail / VPS)
 

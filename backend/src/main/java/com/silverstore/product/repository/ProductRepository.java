@@ -70,4 +70,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     @EntityGraph(attributePaths = "category")
     List<Product> findAllByStoreIdOrderBySkuAsc(Long storeId);
+
+    /** Productos visibles en la tienda, para el sitemap. */
+    @Query("""
+            select p from Product p
+            where p.storeId = :storeId and p.active = true and p.category.active = true
+            order by p.updatedAt desc
+            """)
+    List<Product> findPublished(@Param("storeId") Long storeId);
 }

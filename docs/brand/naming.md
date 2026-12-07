@@ -23,5 +23,5 @@ Ninguno está verificado. Antes de decidir:
 
 ## Aplicar la marca en el sistema
 - Nombre: **Configuración → Tienda → Nombre comercial** (también `STORE_NAME` para la instalación inicial).
-- Colores y tipografía: variables `:root` en `frontend/src/app/globals.css`.
-- Título y descripción SEO: `frontend/src/app/layout.tsx`; logotipo y favicon: `frontend/src/app/` y `frontend/public/`.
+- Colores y tipografía: variables `:root` en `frontend/src/assets/main.css`.
+- Título y descripción SEO por defecto: `frontend/index.html` y `frontend/src/lib/seo.js`; favicon: `frontend/public/`.

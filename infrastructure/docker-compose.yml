@@ -38,26 +38,23 @@ services:
       BOOTSTRAP_OWNER_USERNAME: ${BOOTSTRAP_OWNER_USERNAME}
       BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL}
       BOOTSTRAP_OWNER_PASSWORD: ${BOOTSTRAP_OWNER_PASSWORD:?define BOOTSTRAP_OWNER_PASSWORD}
-      MEDIA_PROVIDER: ${MEDIA_PROVIDER:-s3}
-      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL}
-      S3_BUCKET: ${S3_BUCKET}
-      AWS_REGION: ${AWS_REGION}
+      MEDIA_PROVIDER: ${MEDIA_PROVIDER:-local}
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-/media}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      SITE_URL: https://${DOMAIN}
     volumes:
       - media:/app/data/media
 
   frontend:
-    build:
-      context: ../frontend
-      args:
-        BACKEND_URL: http://backend:8080
+    build: ../frontend
     restart: always
     depends_on:
       - backend
     environment:
       BACKEND_URL: http://backend:8080
-      SITE_URL: https://${DOMAIN}
 
   nginx:
     image: nginx:1.27-alpine

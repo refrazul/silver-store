@@ -46,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/store", "/api/v1/categories/**",
                                 "/api/v1/products/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/orders").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/media/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/media/**", "/sitemap.xml", "/robots.txt").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html",
                                 "/actuator/health/**", "/actuator/info", "/error").permitAll()
                         .requestMatchers("/api/v1/admin/**", "/api/v1/auth/me", "/api/v1/auth/password")

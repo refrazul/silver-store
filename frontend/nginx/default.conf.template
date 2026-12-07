@@ -1,0 +1,53 @@
+# Sirve el SPA compilado y reenvía la API al backend en el mismo origen
+# (la cookie de sesión es SameSite=Strict y httpOnly).
+# Respeta el esquema que informe un proxy externo (HTTPS en producción); si no hay, usa el propio.
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    client_max_body_size 6m;   # fotografías en modo de almacenamiento local: máximo 5 MB
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml application/xml text/plain;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "DENY" always;
+
+    location = /healthz {
+        access_log off;
+        return 200 "ok";
+    }
+
+    # API, imágenes locales y SEO generados por el backend
+    location ~ ^/(api/|media/|sitemap\.xml$|robots\.txt$) {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $forwarded_proto;
+    }
+
+    # Archivos con hash de Vite: caché larga
+    location /assets/ {
+        expires 365d;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Rutas del SPA: siempre index.html (sin caché, para tomar la versión nueva al desplegar)
+    location / {
+        try_files $uri $uri/ /index.html;
+        # add_header en una location anula los del bloque server: se repiten aquí.
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header X-Frame-Options "DENY" always;
+    }
+}

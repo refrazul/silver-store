@@ -1,27 +1,16 @@
-# ---------- Dependencias ----------
-FROM node:24-alpine AS deps
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# ---------- Compilación ----------
+# --- Compilación del SPA (Vite) ---
 FROM node:24-alpine AS build
 WORKDIR /app
-# Los rewrites /api y /media se fijan en build: apuntan al backend dentro de la red de Docker.
-ARG BACKEND_URL=http://backend:8080
-ENV BACKEND_URL=$BACKEND_URL NEXT_TELEMETRY_DISABLED=1
-COPY --from=deps /app/node_modules ./node_modules
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY . .
 RUN npm run build
 
-# ---------- Ejecución ----------
-FROM node:24-alpine
-WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN addgroup -S app && adduser -S app -G app
-COPY --from=build --chown=app:app /app/.next/standalone ./
-COPY --from=build --chown=app:app /app/.next/static ./.next/static
-COPY --from=build --chown=app:app /app/public ./public
-USER app
-EXPOSE 3000
-CMD ["node", "server.js"]
+# --- Servidor estático + proxy al backend ---
+# La imagen oficial procesa /etc/nginx/templates/*.template con envsubst (BACKEND_URL) al arrancar.
+FROM nginx:1.27-alpine
+ENV BACKEND_URL=http://backend:8080
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY --from=build /app/dist /usr/share/nginx/html
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 CMD wget -qO- http://127.0.0.1/healthz || exit 1

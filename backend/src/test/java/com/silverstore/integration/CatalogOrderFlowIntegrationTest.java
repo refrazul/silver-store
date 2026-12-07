@@ -50,6 +50,12 @@ class CatalogOrderFlowIntegrationTest extends AbstractIntegrationTest {
         assertThat(publicDetail.get("variants")).hasSize(3);
         assertThat(publicDetail.get("variants").get(1).get("available").asInt()).isEqualTo(4);
 
+        // SEO: el producto publicado aparece en el sitemap (sin sesión)
+        String sitemap = mvc.perform(get("/sitemap.xml")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(sitemap).contains("/producto/" + slug + "</loc>");
+        mvc.perform(get("/robots.txt")).andExpect(status().isOk());
+
         // Solicitud pública: no descuenta ni reserva
         JsonNode order = read(mvc.perform(post("/api/v1/orders").contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("customerName", "Cliente Prueba", "customerPhone", "5512345678",

@@ -1,0 +1,73 @@
+# Entorno local con la topología completa de infrastructure/ (Nginx + frontend + backend + PostgreSQL)
+# sin TLS ni AWS S3 (las fotografías se guardan en el volumen local `media` y se sirven en /media).
+#
+# Desde la raíz del repositorio:
+#   docker compose -f infrastructure/docker-compose.local.yml up -d --build
+# O desde infrastructure/:
+#   docker compose -f docker-compose.local.yml up -d --build
+#
+# Tienda: http://localhost:3000  ·  Panel: http://localhost:3000/admin
+name: silver-store-local
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-silverstore}
+      POSTGRES_USER: ${POSTGRES_USER:-silverstore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-silverstore}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-silverstore}
+      DB_USERNAME: ${POSTGRES_USER:-silverstore}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-silverstore}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-0123456789}
+      COOKIE_SECURE: "false"
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      STORE_NAME: ${STORE_NAME:-Silver Store}
+      STORE_SLUG: ${STORE_SLUG:-silver-store}
+      STORE_WHATSAPP: ${STORE_WHATSAPP:-}
+      BOOTSTRAP_OWNER_USERNAME: ${BOOTSTRAP_OWNER_USERNAME:-owner}
+      BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL:-owner@silverstore.local}
+      BOOTSTRAP_OWNER_PASSWORD: ${BOOTSTRAP_OWNER_PASSWORD:-ChangeMe-2026!}
+      MEDIA_PROVIDER: local
+      MEDIA_PUBLIC_BASE_URL: /media
+      SITE_URL: ${SITE_URL:-http://localhost:${LOCAL_PORT:-3000}}
+    volumes:
+      - media:/app/data/media
+
+  frontend:
+    build: ../frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8080
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    ports:
+      - "${LOCAL_PORT:-3000}:80"
+    volumes:
+      - ./nginx/local.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  pgdata:
+  media:

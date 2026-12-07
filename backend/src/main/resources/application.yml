@@ -46,6 +46,8 @@ springdoc:
     enabled: ${SWAGGER_ENABLED:true}
 
 app:
+  # URL pública de la tienda: se usa en sitemap.xml y robots.txt.
+  site-url: ${SITE_URL:http://localhost:3000}
   store:
     # Tienda que atiende el catálogo público (modo tienda única; preparado para SaaS vía store_id).
     default-slug: ${STORE_SLUG:silver-store}

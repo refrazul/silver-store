@@ -42,24 +42,21 @@ services:
       MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-/media}
       S3_BUCKET: ${S3_BUCKET:-}
       AWS_REGION: ${AWS_REGION:-us-east-1}
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
     ports:
       - "8080:8080"
     volumes:
       - media:/app/data/media
 
   frontend:
-    build:
-      context: ./frontend
-      args:
-        BACKEND_URL: http://backend:8080
+    build: ./frontend
     restart: unless-stopped
     depends_on:
       - backend
     environment:
       BACKEND_URL: http://backend:8080
-      SITE_URL: ${SITE_URL:-http://localhost:3000}
     ports:
-      - "3000:3000"
+      - "3000:80"
 
 volumes:
   pgdata:

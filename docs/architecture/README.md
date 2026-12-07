@@ -1,13 +1,11 @@
 # Arquitectura
 
-Monolito modular: un backend Spring Boot separado por dominio funcional, un frontend Next.js y PostgreSQL.
+Monolito modular: un backend Spring Boot separado por dominio funcional, un frontend Vue 3 (SPA) y PostgreSQL.
 Sin microservicios ni Kubernetes; la separación por módulos permite extraer piezas más adelante si hiciera falta.
 
 ```
-Navegador ──HTTPS──> Nginx ──> Next.js (frontend:3000) ──/api, /media──> Spring Boot (backend:8080) ──> PostgreSQL
-                                     │                                         │
-                                     └── render del catálogo (SSR) ────────────┤
-                                                                               └──> S3 (fotografías)
+Navegador ──HTTPS──> Nginx ──> Nginx + SPA Vue (frontend:80) ──/api, /media, /sitemap.xml──> Spring Boot (backend:8080) ──> PostgreSQL
+                                                                                                └──> S3 (fotografías)
 Cliente ── wa.me ──> WhatsApp Business de la tienda
 ```
 
@@ -16,8 +14,8 @@ Cliente ── wa.me ──> WhatsApp Business de la tienda
 | Tema | Decisión | Motivo |
 |---|---|---|
 | Backend | Java 21, Spring Boot 3.5, Spring Data JPA, Flyway | Pedido en la especificación; 3.5 es la última línea 3.x |
-| Frontend | Next.js 16 (App Router) + TypeScript, CSS propio | SSR para SEO del catálogo; panel como componentes cliente |
-| Sesión | JWT HS256 en cookie **httpOnly + SameSite=Strict** (8 h) | El token no es accesible desde JavaScript; mismo origen gracias a los rewrites de Next |
+| Frontend | Vue 3 + JavaScript, Pinia (estado), Vue Router, Vite; CSS propio | SPA estática servida por Nginx; SEO con título/meta por ruta, JSON-LD de producto y `sitemap.xml`/`robots.txt` generados por el backend |
+| Sesión | JWT HS256 en cookie **httpOnly + SameSite=Strict** (8 h) | El token no es accesible desde JavaScript; mismo origen: Nginx (o el proxy de Vite en desarrollo) reenvía `/api` al backend |
 | Autorización | RBAC: roles → permisos (tabla `permissions`), `@PreAuthorize` por endpoint | Permisos finos sin tocar código al crear roles |
 | Revalidación | Usuario activo, no bloqueado y permisos se leen de la BD en cada petición | Revocar acceso es inmediato |
 | Contraseñas | BCrypt (costo 12); bloqueo 15 min tras 5 intentos | |
