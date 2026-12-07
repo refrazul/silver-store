@@ -1,0 +1,45 @@
+name: Deploy
+
+# Despliegue manual al servidor (Lightsail / VPS) por SSH.
+# Secretos: DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH (ej. /opt/silver-store). Variable: SITE_URL.
+# Recomendado: configurar el environment "production" con aprobación obligatoria.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Rama o tag a desplegar
+        default: main
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Desplegar por SSH
+        uses: appleboy/ssh-action@v1
+        env:
+          DEPLOY_REF: ${{ inputs.ref }}
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: DEPLOY_REF
+          script: |
+            cd "${{ secrets.DEPLOY_PATH }}"
+            DEPLOY_REF="$DEPLOY_REF" infrastructure/scripts/deploy.sh
+      - name: Verificar salud
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS "${{ vars.SITE_URL }}/api/v1/store" > /dev/null && echo "OK" && exit 0
+            sleep 10
+          done
+          echo "El sitio no respondió tras el despliegue" && exit 1

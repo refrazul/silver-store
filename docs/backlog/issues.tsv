@@ -1,0 +1,45 @@
+id	epic	title	priority	status
+US-001	E1 Fundamentos y marca	Definir nombre y marca	P0	todo
+US-002	E1 Fundamentos y marca	Crear identidad visual	P0	todo
+US-003	E1 Fundamentos y marca	Configurar repositorios	P0	done
+US-004	E1 Fundamentos y marca	Configurar Docker y ambientes	P0	done
+US-005	E1 Fundamentos y marca	Configurar CI/CD	P1	done
+US-006	E2 Seguridad y usuarios	Login administrativo	P0	done
+US-007	E2 Seguridad y usuarios	Gestión de usuarios	P0	done
+US-008	E2 Seguridad y usuarios	Administración de roles	P0	done
+US-009	E2 Seguridad y usuarios	Autorización por permisos	P0	done
+US-010	E2 Seguridad y usuarios	Auditoría de operaciones	P1	done
+US-011	E3 Catálogo	CRUD de categorías	P0	done
+US-012	E3 Catálogo	CRUD de productos	P0	done
+US-013	E3 Catálogo	Gestión de variantes	P0	done
+US-014	E3 Catálogo	Gestión de fotografías	P0	done
+US-015	E3 Catálogo	Buscador de productos	P0	done
+US-016	E3 Catálogo	Filtros de catálogo	P1	done
+US-017	E3 Catálogo	Importación y exportación CSV	P1	partial
+US-018	E3 Catálogo	Productos destacados	P2	done
+US-019	E4 Inventario	Registrar existencias iniciales	P0	done
+US-020	E4 Inventario	Registrar entradas	P0	done
+US-021	E4 Inventario	Registrar salidas	P0	done
+US-022	E4 Inventario	Registrar ajustes	P0	done
+US-023	E4 Inventario	Consultar historial	P0	done
+US-024	E4 Inventario	Control de reservas	P1	done
+US-025	E4 Inventario	Alertas de existencias bajas	P2	partial
+US-026	E5 Pedidos	Lista de productos seleccionados	P0	done
+US-027	E5 Pedidos	Generar mensaje WhatsApp	P0	done
+US-028	E5 Pedidos	Registrar solicitud de pedido	P0	done
+US-029	E5 Pedidos	Confirmar disponibilidad	P0	done
+US-030	E5 Pedidos	Preparar pedido	P0	done
+US-031	E5 Pedidos	Marcar listo para recoger	P0	done
+US-032	E5 Pedidos	Registrar entrega	P0	done
+US-033	E5 Pedidos	Cancelar pedido	P1	done
+US-034	E6 Experiencia de compra	Página principal	P0	done
+US-035	E6 Experiencia de compra	Catálogo responsive	P0	done
+US-036	E6 Experiencia de compra	Ficha de producto	P0	done
+US-037	E6 Experiencia de compra	Filtros y búsqueda	P1	done
+US-038	E6 Experiencia de compra	Ubicación y horarios	P1	done
+US-039	E6 Experiencia de compra	SEO básico	P1	done
+US-040	E7 Producción	Configurar dominio y HTTPS	P0	todo
+US-041	E7 Producción	Respaldos automáticos	P0	partial
+US-042	E7 Producción	Pruebas de seguridad	P0	todo
+US-043	E7 Producción	Pruebas funcionales	P0	partial
+US-044	E7 Producción	Lanzamiento	P0	todo

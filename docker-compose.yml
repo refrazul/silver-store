@@ -1,0 +1,66 @@
+# Entorno local completo:  cp .env.example .env  &&  docker compose up --build
+# Tienda: http://localhost:3000  ·  Panel: http://localhost:3000/admin  ·  API: http://localhost:8080/swagger-ui.html
+name: silver-store
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-silverstore}
+      POSTGRES_USER: ${POSTGRES_USER:-silverstore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-silverstore}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-silverstore}
+      DB_USERNAME: ${POSTGRES_USER:-silverstore}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-silverstore}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-please-0123456789}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      STORE_NAME: ${STORE_NAME:-Silver Store}
+      STORE_SLUG: ${STORE_SLUG:-silver-store}
+      STORE_WHATSAPP: ${STORE_WHATSAPP:-}
+      BOOTSTRAP_OWNER_USERNAME: ${BOOTSTRAP_OWNER_USERNAME:-owner}
+      BOOTSTRAP_OWNER_EMAIL: ${BOOTSTRAP_OWNER_EMAIL:-owner@silverstore.local}
+      BOOTSTRAP_OWNER_PASSWORD: ${BOOTSTRAP_OWNER_PASSWORD:-ChangeMe-2026!}
+      MEDIA_PROVIDER: ${MEDIA_PROVIDER:-local}
+      MEDIA_PUBLIC_BASE_URL: ${MEDIA_PUBLIC_BASE_URL:-/media}
+      S3_BUCKET: ${S3_BUCKET:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+    ports:
+      - "8080:8080"
+    volumes:
+      - media:/app/data/media
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_URL: http://backend:8080
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:8080
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  media:

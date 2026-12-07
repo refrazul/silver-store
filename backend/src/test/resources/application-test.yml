@@ -1,0 +1,6 @@
+app:
+  media:
+    local-dir: ./target/test-media
+  rate-limit:
+    login-per-minute: 1000
+    public-orders-per-minute: 1000

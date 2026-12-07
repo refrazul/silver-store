@@ -1,0 +1,10 @@
+{
+  "CORSRules": [
+    {
+      "AllowedOrigins": ["https://tienda.example.com", "http://localhost:3000"],
+      "AllowedMethods": ["PUT"],
+      "AllowedHeaders": ["Content-Type", "Cache-Control"],
+      "MaxAgeSeconds": 3000
+    }
+  ]
+}
